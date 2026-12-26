@@ -4,12 +4,12 @@ const serpapiService = require('./serpapiService');
 class GeminiService {
   constructor() {
     this.genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    // Use a current, supported Gemini model
-    this.model = this.genAI.getGenerativeModel({ model: 'gemini-1.5-pro' });
+    // Use a current, supported Gemini model (configurable via GEMINI_MODEL)
+    this.model = this.genAI.getGenerativeModel({ model: process.env.GEMINI_MODEL || 'gemini-1.5-pro' });
   }
 
   // Generate AI-powered itinerary using Gemini
-  async generateItinerary({ destination, duration, budget, preferences, travelers }) {
+  async generateItinerary({ destination, duration, budget, preferences, travelers, startDate }) {
     try {
       // First, get real places data from SerpAPI
       const placesData = await this.getRealPlacesData(destination, preferences);
@@ -20,7 +20,8 @@ class GeminiService {
         budget,
         preferences,
         travelers,
-        placesData
+        placesData,
+        startDate
       });
 
       const result = await this.model.generateContent(prompt);
@@ -28,12 +29,12 @@ class GeminiService {
       const text = response.text();
 
       // Parse the JSON response from Gemini
-      const itinerary = this.parseItineraryResponse(text, destination, duration, budget);
+      const itinerary = this.parseItineraryResponse(text, destination, duration, budget, startDate);
       return itinerary;
     } catch (error) {
       console.error('Gemini API error:', error);
       // Fallback to sample itinerary if API fails
-      return this.generateSampleItinerary({ destination, duration, budget, preferences, travelers });
+      return this.generateSampleItinerary({ destination, duration, budget, preferences, travelers, startDate });
     }
   }
 
@@ -75,16 +76,18 @@ class GeminiService {
     }
   }
 
-  buildItineraryPrompt({ destination, duration, budget, preferences, travelers, placesData = {} }) {
+  buildItineraryPrompt({ destination, duration, budget, preferences, travelers, placesData = {}, startDate }) {
     return `
 Create a detailed travel itinerary for ${destination.city}, ${destination.country} for ${duration} days.
 
 Travel Details:
 - Destination: ${destination.city}, ${destination.country}
 - Duration: ${duration} days
-- Budget: ${budget.total} ${budget.currency} (${budget.perDay} per day)
+- Budget: ${budget.total} ${budget.currency} (${budget.per_day || budget.perDay || ''} per day)
+- Start date: ${startDate || 'unspecified'}
 - Travelers: ${travelers} people
 - Preferences: ${JSON.stringify(preferences)}
+- Food interests: ${Array.isArray(preferences?.foodInterests) ? preferences.foodInterests.join(', ') : 'unspecified'}
 
 Available Places Data:
 - Attractions: ${JSON.stringify(placesData.attractions?.slice(0, 10) || [])}
@@ -131,23 +134,23 @@ Make sure the itinerary is realistic, culturally appropriate, and fits within th
     `.trim();
   }
 
-  parseItineraryResponse(text, destination, duration, budget) {
+  parseItineraryResponse(text, destination, duration, budget, startDate) {
     try {
       // Extract JSON from the response (Gemini might include extra text)
       const jsonMatch = text.match(/\[[\s\S]*\]/);
       if (jsonMatch) {
         const itinerary = JSON.parse(jsonMatch[0]);
-        return this.validateAndFormatItinerary(itinerary, destination, duration, budget);
+        return this.validateAndFormatItinerary(itinerary, destination, duration, budget, startDate);
       }
     } catch (error) {
       console.error('Error parsing Gemini response:', error);
     }
 
     // Fallback to sample itinerary
-    return this.generateSampleItinerary({ destination, duration, budget, preferences: {}, travelers: 1 });
+    return this.generateSampleItinerary({ destination, duration, budget, preferences: {}, travelers: 1, startDate });
   }
 
-  validateAndFormatItinerary(itinerary, destination, duration, budget) {
+  validateAndFormatItinerary(itinerary, destination, duration, budget, startDate) {
     // Ensure we have the right number of days
     if (itinerary.length !== duration) {
       console.warn(`Expected ${duration} days, got ${itinerary.length} days`);
@@ -155,38 +158,34 @@ Make sure the itinerary is realistic, culturally appropriate, and fits within th
 
     // Validate and format each day
     return itinerary.map((day, index) => {
-      const currentDate = new Date();
-      currentDate.setDate(currentDate.getDate() + index);
+      const date = shiftDate(startDate, index) || day.date;
 
       return {
-        date: day.date || currentDate.toISOString().split('T')[0],
-        activities: day.activities || [],
+        date,
+        activities: (day.activities || []).map((activity) => ({
+          ...activity,
+          priceStatus: activity.priceStatus || 'estimated',
+          source: activity.source || 'ai_itinerary',
+          verified: false,
+          costNote: 'Estimated by the itinerary model. This is not a confirmed ticket or menu price.'
+        })),
         totalCost: day.totalCost || 0,
-        weather: day.weather || {
-          condition: 'sunny',
-          temperature: 25,
-          humidity: 60
-        }
+        totalCostNote: 'Sum of model estimates unless a later provider price replaces an item.',
+        weather: day.weather || null
       };
     });
   }
 
   // Fallback sample itinerary generator
-  generateSampleItinerary({ destination, duration, budget, preferences, travelers }) {
+  generateSampleItinerary({ destination, duration, budget, preferences, travelers, startDate }) {
     const itinerary = [];
-    const activities = [
-      'sightseeing', 'trekking', 'beaches', 'nightlife', 'museums', 
-      'shopping', 'food', 'adventure'
-    ];
-    
     const selectedActivities = preferences.activities || ['sightseeing', 'food'];
 
     for (let day = 0; day < duration; day++) {
-      const currentDate = new Date();
-      currentDate.setDate(currentDate.getDate() + day);
+      const currentDate = shiftDate(startDate, day) || new Date(Date.now() + day * 86400000).toISOString().split('T')[0];
       
       const dayPlan = {
-        date: currentDate.toISOString().split('T')[0],
+        date: currentDate,
         activities: [],
         totalCost: 0,
         weather: {
@@ -212,8 +211,12 @@ Make sure the itinerary is realistic, culturally appropriate, and fits within th
             }
           },
           duration: 2,
-          cost: Math.floor(budget.perDay / numActivities),
-          description: `A wonderful ${selectedActivities[i % selectedActivities.length]} experience in ${destination.city}`,
+          cost: Math.floor((budget.per_day || budget.perDay || 0) / numActivities),
+          priceStatus: 'estimated',
+          source: 'fallback_sample',
+          verified: false,
+          costNote: 'Placeholder estimate used because itinerary generation failed. It is not a live price.',
+          description: `A sample ${selectedActivities[i % selectedActivities.length]} suggestion in ${destination.city}. Replace it with a verified place.`,
           category: 'attraction'
         };
         
@@ -226,6 +229,14 @@ Make sure the itinerary is realistic, culturally appropriate, and fits within th
 
     return itinerary;
   }
+}
+
+function shiftDate(startDate, offset) {
+  if (!startDate) return null;
+  const cursor = new Date(`${startDate}T00:00:00Z`);
+  if (Number.isNaN(cursor.getTime())) return null;
+  cursor.setUTCDate(cursor.getUTCDate() + offset);
+  return cursor.toISOString().slice(0, 10);
 }
 
 module.exports = new GeminiService();

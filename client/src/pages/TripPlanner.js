@@ -5,16 +5,15 @@ import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import axios from 'axios';
 import toast from 'react-hot-toast';
-import { 
-  MapPin, 
-  Calendar, 
-  DollarSign, 
-  Users, 
+import { FOOD_INTERESTS, TRAVEL_CLASSES } from '../constants/travelOptions';
+import {
+  MapPin,
+  Calendar,
+  DollarSign,
+  Users,
   Plane,
   ArrowRight,
-  ChevronDown,
-  ChevronUp,
-  Check
+  Utensils
 } from 'lucide-react';
 
 const PlannerContainer = styled.div`
@@ -267,6 +266,10 @@ const TripPlanner = () => {
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const [formData, setFormData] = useState({
+    origin: {
+      city: '',
+      airportCode: ''
+    },
     destination: {
       city: '',
       country: ''
@@ -278,9 +281,12 @@ const TripPlanner = () => {
       currency: 'USD'
     },
     travelers: 1,
+    tripType: 'round_trip',
+    travelClass: 'ECONOMY',
     travelType: user?.preferences?.travelType || 'solo',
     activities: user?.preferences?.activities || [],
-    foodPreferences: user?.preferences?.foodPreferences || 'non-vegetarian'
+    foodPreferences: user?.preferences?.foodPreferences || 'non-vegetarian',
+    foodInterests: user?.preferences?.foodInterests || []
   });
 
   const travelTypes = [
@@ -344,6 +350,15 @@ const TripPlanner = () => {
     }));
   };
 
+  const handleFoodInterestToggle = (interestId) => {
+    setFormData(prev => ({
+      ...prev,
+      foodInterests: prev.foodInterests.includes(interestId)
+        ? prev.foodInterests.filter(id => id !== interestId)
+        : [...prev.foodInterests, interestId]
+    }));
+  };
+
   const handleBudgetChange = (value) => {
     setFormData(prev => ({
       ...prev,
@@ -366,14 +381,18 @@ const TripPlanner = () => {
 
     try {
       const response = await axios.post('/api/itinerary/generate', {
+        origin: (formData.origin.city || formData.origin.airportCode) ? formData.origin : undefined,
         destination: formData.destination,
         startDate: formData.startDate,
         endDate: formData.endDate,
         budget: formData.budget,
+        tripType: formData.tripType,
+        travelClass: formData.travelClass,
         preferences: {
           travelType: formData.travelType,
           activities: formData.activities,
-          foodPreferences: formData.foodPreferences
+          foodPreferences: formData.foodPreferences,
+          foodInterests: formData.foodInterests
         },
         travelers: formData.travelers
       });
@@ -439,6 +458,27 @@ const TripPlanner = () => {
                   />
                 </FormGroup>
               </FormRow>
+              <FormRow>
+                <FormGroup>
+                  <Label>Departure City (optional, for flights)</Label>
+                  <Input
+                    type="text"
+                    placeholder="e.g., New Delhi"
+                    value={formData.origin.city}
+                    onChange={(e) => handleInputChange('origin.city', e.target.value)}
+                  />
+                </FormGroup>
+                <FormGroup>
+                  <Label>Departure Airport IATA (optional)</Label>
+                  <Input
+                    type="text"
+                    maxLength={3}
+                    placeholder="e.g., DEL"
+                    value={formData.origin.airportCode}
+                    onChange={(e) => handleInputChange('origin.airportCode', e.target.value.toUpperCase())}
+                  />
+                </FormGroup>
+              </FormRow>
             </Section>
 
             <Section>
@@ -493,9 +533,18 @@ const TripPlanner = () => {
                   />
                 </SliderContainer>
                 <BudgetDisplay>
-                  <BudgetValue>${formData.budget.total.toLocaleString()}</BudgetValue>
+                  <BudgetValue>{formData.budget.currency} {formData.budget.total.toLocaleString()}</BudgetValue>
                   <span>{budgetRanges[budgetRange].label}</span>
                 </BudgetDisplay>
+                <FormGroup style={{ maxWidth: 180, marginTop: '0.5rem' }}>
+                  <Label>Currency (ISO code)</Label>
+                  <Input
+                    type="text"
+                    maxLength={3}
+                    value={formData.budget.currency}
+                    onChange={(e) => handleInputChange('budget.currency', e.target.value.toUpperCase())}
+                  />
+                </FormGroup>
               </BudgetSlider>
             </Section>
 
@@ -530,6 +579,29 @@ const TripPlanner = () => {
                   </Select>
                 </FormGroup>
               </FormRow>
+              <FormRow>
+                <FormGroup>
+                  <Label>Flight Trip Type</Label>
+                  <Select
+                    value={formData.tripType}
+                    onChange={(e) => handleInputChange('tripType', e.target.value)}
+                  >
+                    <option value="round_trip">Round-trip</option>
+                    <option value="one_way">One-way</option>
+                  </Select>
+                </FormGroup>
+                <FormGroup>
+                  <Label>Preferred Cabin Class</Label>
+                  <Select
+                    value={formData.travelClass}
+                    onChange={(e) => handleInputChange('travelClass', e.target.value)}
+                  >
+                    {TRAVEL_CLASSES.map(c => (
+                      <option key={c.value} value={c.value}>{c.label}</option>
+                    ))}
+                  </Select>
+                </FormGroup>
+              </FormRow>
             </Section>
 
             <Section>
@@ -553,10 +625,11 @@ const TripPlanner = () => {
 
             <Section>
               <SectionTitle>
-                <DollarSign size={24} />
+                <Utensils size={24} />
                 Food Preferences
               </SectionTitle>
               <FormGroup>
+                <Label>Dietary Preference</Label>
                 <Select
                   value={formData.foodPreferences}
                   onChange={(e) => handleInputChange('foodPreferences', e.target.value)}
@@ -567,6 +640,21 @@ const TripPlanner = () => {
                     </option>
                   ))}
                 </Select>
+              </FormGroup>
+              <FormGroup>
+                <Label>Food & Meal Interests</Label>
+                <CheckboxGroup>
+                  {FOOD_INTERESTS.map(item => (
+                    <CheckboxItem key={item.id}>
+                      <input
+                        type="checkbox"
+                        checked={formData.foodInterests.includes(item.id)}
+                        onChange={() => handleFoodInterestToggle(item.id)}
+                      />
+                      <span>{item.label}</span>
+                    </CheckboxItem>
+                  ))}
+                </CheckboxGroup>
               </FormGroup>
             </Section>
 

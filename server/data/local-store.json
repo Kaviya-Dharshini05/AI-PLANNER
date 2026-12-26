@@ -1,0 +1,820 @@
+{
+  "users": [
+    {
+      "id": "aa937e97-8ddf-40b5-99a7-00d778e45604",
+      "name": "kaviya",
+      "email": "kaviyadharsh05@gmail.com",
+      "password": "$2a$10$oTF4K9MaeHevZWwHIbFaZegzvJLPK3BHuqJ7/r0Wpr8P1pCxGTxlG",
+      "preferences": {},
+      "created_at": "2026-12-26T08:33:32.935Z",
+      "updated_at": "2026-12-26T08:33:32.935Z"
+    }
+  ],
+  "trips": [
+    {
+      "id": "3c1722cf-0513-40ef-885d-073f87cd04aa",
+      "user_id": "aa937e97-8ddf-40b5-99a7-00d778e45604",
+      "destination": {
+        "city": "new dubai",
+        "country": "dubai"
+      },
+      "start_date": "2027-01-10",
+      "end_date": "2027-01-15",
+      "duration": 5,
+      "budget": {
+        "total": 10100,
+        "per_day": 2020,
+        "currency": "INR",
+        "summary": {
+          "currency": "INR",
+          "travelers": 4,
+          "durationDays": 5,
+          "categories": {
+            "flights": {
+              "amount": 0,
+              "pricedItems": 0,
+              "unpricedItems": 0,
+              "items": []
+            },
+            "accommodation": {
+              "amount": 0,
+              "pricedItems": 0,
+              "unpricedItems": 0,
+              "items": []
+            },
+            "food": {
+              "amount": 0,
+              "pricedItems": 0,
+              "unpricedItems": 0,
+              "items": []
+            },
+            "public_transportation": {
+              "amount": 0,
+              "pricedItems": 0,
+              "unpricedItems": 0,
+              "items": []
+            },
+            "taxi": {
+              "amount": 0,
+              "pricedItems": 0,
+              "unpricedItems": 0,
+              "items": []
+            },
+            "attraction_tickets": {
+              "amount": 10100,
+              "pricedItems": 21,
+              "unpricedItems": 0,
+              "items": [
+                {
+                  "label": "Sample sightseeing activity",
+                  "amount": 404,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-10"
+                },
+                {
+                  "label": "Sample nightlife activity",
+                  "amount": 404,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-10"
+                },
+                {
+                  "label": "Sample museums activity",
+                  "amount": 404,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-10"
+                },
+                {
+                  "label": "Sample shopping activity",
+                  "amount": 404,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-10"
+                },
+                {
+                  "label": "Sample beaches activity",
+                  "amount": 404,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-10"
+                },
+                {
+                  "label": "Sample sightseeing activity",
+                  "amount": 404,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-11"
+                },
+                {
+                  "label": "Sample nightlife activity",
+                  "amount": 404,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-11"
+                },
+                {
+                  "label": "Sample museums activity",
+                  "amount": 404,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-11"
+                },
+                {
+                  "label": "Sample shopping activity",
+                  "amount": 404,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-11"
+                },
+                {
+                  "label": "Sample beaches activity",
+                  "amount": 404,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-11"
+                },
+                {
+                  "label": "Sample sightseeing activity",
+                  "amount": 505,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-12"
+                },
+                {
+                  "label": "Sample nightlife activity",
+                  "amount": 505,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-12"
+                },
+                {
+                  "label": "Sample museums activity",
+                  "amount": 505,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-12"
+                },
+                {
+                  "label": "Sample shopping activity",
+                  "amount": 505,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-12"
+                },
+                {
+                  "label": "Sample sightseeing activity",
+                  "amount": 404,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-13"
+                },
+                {
+                  "label": "Sample nightlife activity",
+                  "amount": 404,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-13"
+                },
+                {
+                  "label": "Sample museums activity",
+                  "amount": 404,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-13"
+                },
+                {
+                  "label": "Sample shopping activity",
+                  "amount": 404,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-13"
+                },
+                {
+                  "label": "Sample beaches activity",
+                  "amount": 404,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-13"
+                },
+                {
+                  "label": "Sample sightseeing activity",
+                  "amount": 1010,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-14"
+                },
+                {
+                  "label": "Sample nightlife activity",
+                  "amount": 1010,
+                  "currency": "INR",
+                  "priceStatus": "estimated",
+                  "source": "fallback_sample",
+                  "date": "2027-01-14"
+                }
+              ]
+            },
+            "adventure": {
+              "amount": 0,
+              "pricedItems": 0,
+              "unpricedItems": 0,
+              "items": []
+            },
+            "shopping": {
+              "amount": 0,
+              "pricedItems": 0,
+              "unpricedItems": 0,
+              "items": []
+            },
+            "other": {
+              "amount": 0,
+              "pricedItems": 0,
+              "unpricedItems": 0,
+              "items": []
+            }
+          },
+          "totals": {
+            "confirmed": 0,
+            "liveQuote": 0,
+            "estimated": 10100,
+            "plannedTotal": 10100,
+            "plannedTotalNote": "Planned total adds confirmed prices, live quotes, and estimates. It is not a receipt.",
+            "perTraveler": 2525,
+            "perDay": 2020,
+            "budget": 10100,
+            "remaining": 0,
+            "overBudget": false,
+            "unpricedCount": 0
+          },
+          "dailyExpenses": [
+            {
+              "date": "2027-01-10",
+              "amount": 2020,
+              "priceStatus": "mixed"
+            },
+            {
+              "date": "2027-01-11",
+              "amount": 2020,
+              "priceStatus": "mixed"
+            },
+            {
+              "date": "2027-01-12",
+              "amount": 2020,
+              "priceStatus": "mixed"
+            },
+            {
+              "date": "2027-01-13",
+              "amount": 2020,
+              "priceStatus": "mixed"
+            },
+            {
+              "date": "2027-01-14",
+              "amount": 2020,
+              "priceStatus": "mixed"
+            }
+          ]
+        }
+      },
+      "preferences": {
+        "travelType": "family",
+        "activities": [
+          "sightseeing",
+          "nightlife",
+          "museums",
+          "shopping",
+          "beaches"
+        ],
+        "foodPreferences": "non-vegetarian",
+        "foodInterests": [
+          "breakfast",
+          "restaurants",
+          "cafes"
+        ],
+        "travelers": 4,
+        "travel": {
+          "criteria": {
+            "origin": "",
+            "originCity": "",
+            "destinationCity": "new dubai",
+            "departureDate": "2027-01-10",
+            "returnDate": null,
+            "adults": 4,
+            "travelClass": "PREMIUM_ECONOMY",
+            "tripType": "one_way",
+            "currency": "INR"
+          },
+          "routePlan": [],
+          "skippedActivities": [],
+          "updatedAt": "2026-12-26T08:35:59.179Z"
+        }
+      },
+      "status": "planning",
+      "itinerary": [
+        {
+          "date": "2027-01-10",
+          "activities": [
+            {
+              "time": "9:00",
+              "activity": "Sample sightseeing activity",
+              "location": {
+                "name": "new dubai Attraction 1",
+                "address": "Sample Address 1, new dubai",
+                "coordinates": {
+                  "lat": 40.681256129995944,
+                  "lng": -74.05533327691658
+                }
+              },
+              "duration": 2,
+              "cost": 404,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample sightseeing suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            },
+            {
+              "time": "12:00",
+              "activity": "Sample nightlife activity",
+              "location": {
+                "name": "new dubai Attraction 2",
+                "address": "Sample Address 2, new dubai",
+                "coordinates": {
+                  "lat": 40.73576373342434,
+                  "lng": -73.97892367824456
+                }
+              },
+              "duration": 2,
+              "cost": 404,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample nightlife suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            },
+            {
+              "time": "15:00",
+              "activity": "Sample museums activity",
+              "location": {
+                "name": "new dubai Attraction 3",
+                "address": "Sample Address 3, new dubai",
+                "coordinates": {
+                  "lat": 40.7584615632163,
+                  "lng": -74.02788617632258
+                }
+              },
+              "duration": 2,
+              "cost": 404,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample museums suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            },
+            {
+              "time": "18:00",
+              "activity": "Sample shopping activity",
+              "location": {
+                "name": "new dubai Attraction 4",
+                "address": "Sample Address 4, new dubai",
+                "coordinates": {
+                  "lat": 40.719279944453625,
+                  "lng": -73.99469036083968
+                }
+              },
+              "duration": 2,
+              "cost": 404,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample shopping suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            },
+            {
+              "time": "21:00",
+              "activity": "Sample beaches activity",
+              "location": {
+                "name": "new dubai Attraction 5",
+                "address": "Sample Address 5, new dubai",
+                "coordinates": {
+                  "lat": 40.68404142916975,
+                  "lng": -73.99831677981003
+                }
+              },
+              "duration": 2,
+              "cost": 404,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample beaches suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            }
+          ],
+          "totalCost": 2020,
+          "weather": {
+            "condition": "sunny",
+            "temperature": 25,
+            "humidity": 60
+          },
+          "totalCostNote": "Day total includes only items with a numeric price. Unpriced items are omitted from this sum."
+        },
+        {
+          "date": "2027-01-11",
+          "activities": [
+            {
+              "time": "9:00",
+              "activity": "Sample sightseeing activity",
+              "location": {
+                "name": "new dubai Attraction 1",
+                "address": "Sample Address 1, new dubai",
+                "coordinates": {
+                  "lat": 40.66856249815891,
+                  "lng": -73.98939236562512
+                }
+              },
+              "duration": 2,
+              "cost": 404,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample sightseeing suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            },
+            {
+              "time": "12:00",
+              "activity": "Sample nightlife activity",
+              "location": {
+                "name": "new dubai Attraction 2",
+                "address": "Sample Address 2, new dubai",
+                "coordinates": {
+                  "lat": 40.6856427483804,
+                  "lng": -74.02082351073268
+                }
+              },
+              "duration": 2,
+              "cost": 404,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample nightlife suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            },
+            {
+              "time": "15:00",
+              "activity": "Sample museums activity",
+              "location": {
+                "name": "new dubai Attraction 3",
+                "address": "Sample Address 3, new dubai",
+                "coordinates": {
+                  "lat": 40.673416832755215,
+                  "lng": -74.0054004755906
+                }
+              },
+              "duration": 2,
+              "cost": 404,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample museums suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            },
+            {
+              "time": "18:00",
+              "activity": "Sample shopping activity",
+              "location": {
+                "name": "new dubai Attraction 4",
+                "address": "Sample Address 4, new dubai",
+                "coordinates": {
+                  "lat": 40.68963545193132,
+                  "lng": -74.02606476476814
+                }
+              },
+              "duration": 2,
+              "cost": 404,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample shopping suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            },
+            {
+              "time": "21:00",
+              "activity": "Sample beaches activity",
+              "location": {
+                "name": "new dubai Attraction 5",
+                "address": "Sample Address 5, new dubai",
+                "coordinates": {
+                  "lat": 40.70172395997928,
+                  "lng": -74.02607028592747
+                }
+              },
+              "duration": 2,
+              "cost": 404,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample beaches suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            }
+          ],
+          "totalCost": 2020,
+          "weather": {
+            "condition": "sunny",
+            "temperature": 25,
+            "humidity": 60
+          },
+          "totalCostNote": "Day total includes only items with a numeric price. Unpriced items are omitted from this sum."
+        },
+        {
+          "date": "2027-01-12",
+          "activities": [
+            {
+              "time": "9:00",
+              "activity": "Sample sightseeing activity",
+              "location": {
+                "name": "new dubai Attraction 1",
+                "address": "Sample Address 1, new dubai",
+                "coordinates": {
+                  "lat": 40.7589273341019,
+                  "lng": -74.02802847944042
+                }
+              },
+              "duration": 2,
+              "cost": 505,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample sightseeing suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            },
+            {
+              "time": "12:00",
+              "activity": "Sample nightlife activity",
+              "location": {
+                "name": "new dubai Attraction 2",
+                "address": "Sample Address 2, new dubai",
+                "coordinates": {
+                  "lat": 40.725613032476716,
+                  "lng": -74.00740104762978
+                }
+              },
+              "duration": 2,
+              "cost": 505,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample nightlife suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            },
+            {
+              "time": "15:00",
+              "activity": "Sample museums activity",
+              "location": {
+                "name": "new dubai Attraction 3",
+                "address": "Sample Address 3, new dubai",
+                "coordinates": {
+                  "lat": 40.73618303809389,
+                  "lng": -74.05197577089577
+                }
+              },
+              "duration": 2,
+              "cost": 505,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample museums suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            },
+            {
+              "time": "18:00",
+              "activity": "Sample shopping activity",
+              "location": {
+                "name": "new dubai Attraction 4",
+                "address": "Sample Address 4, new dubai",
+                "coordinates": {
+                  "lat": 40.71345450892975,
+                  "lng": -73.97550232656909
+                }
+              },
+              "duration": 2,
+              "cost": 505,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample shopping suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            }
+          ],
+          "totalCost": 2020,
+          "weather": {
+            "condition": "sunny",
+            "temperature": 25,
+            "humidity": 60
+          },
+          "totalCostNote": "Day total includes only items with a numeric price. Unpriced items are omitted from this sum."
+        },
+        {
+          "date": "2027-01-13",
+          "activities": [
+            {
+              "time": "9:00",
+              "activity": "Sample sightseeing activity",
+              "location": {
+                "name": "new dubai Attraction 1",
+                "address": "Sample Address 1, new dubai",
+                "coordinates": {
+                  "lat": 40.66445907146746,
+                  "lng": -74.02706981780705
+                }
+              },
+              "duration": 2,
+              "cost": 404,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample sightseeing suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            },
+            {
+              "time": "12:00",
+              "activity": "Sample nightlife activity",
+              "location": {
+                "name": "new dubai Attraction 2",
+                "address": "Sample Address 2, new dubai",
+                "coordinates": {
+                  "lat": 40.68268524865573,
+                  "lng": -73.97617392270742
+                }
+              },
+              "duration": 2,
+              "cost": 404,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample nightlife suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            },
+            {
+              "time": "15:00",
+              "activity": "Sample museums activity",
+              "location": {
+                "name": "new dubai Attraction 3",
+                "address": "Sample Address 3, new dubai",
+                "coordinates": {
+                  "lat": 40.72122403672534,
+                  "lng": -74.0490964078568
+                }
+              },
+              "duration": 2,
+              "cost": 404,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample museums suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            },
+            {
+              "time": "18:00",
+              "activity": "Sample shopping activity",
+              "location": {
+                "name": "new dubai Attraction 4",
+                "address": "Sample Address 4, new dubai",
+                "coordinates": {
+                  "lat": 40.68798380602208,
+                  "lng": -73.98784895517124
+                }
+              },
+              "duration": 2,
+              "cost": 404,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample shopping suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            },
+            {
+              "time": "21:00",
+              "activity": "Sample beaches activity",
+              "location": {
+                "name": "new dubai Attraction 5",
+                "address": "Sample Address 5, new dubai",
+                "coordinates": {
+                  "lat": 40.72748137854734,
+                  "lng": -73.96898653086929
+                }
+              },
+              "duration": 2,
+              "cost": 404,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample beaches suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            }
+          ],
+          "totalCost": 2020,
+          "weather": {
+            "condition": "sunny",
+            "temperature": 25,
+            "humidity": 60
+          },
+          "totalCostNote": "Day total includes only items with a numeric price. Unpriced items are omitted from this sum."
+        },
+        {
+          "date": "2027-01-14",
+          "activities": [
+            {
+              "time": "9:00",
+              "activity": "Sample sightseeing activity",
+              "location": {
+                "name": "new dubai Attraction 1",
+                "address": "Sample Address 1, new dubai",
+                "coordinates": {
+                  "lat": 40.74560230794894,
+                  "lng": -73.99153522245052
+                }
+              },
+              "duration": 2,
+              "cost": 1010,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample sightseeing suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            },
+            {
+              "time": "12:00",
+              "activity": "Sample nightlife activity",
+              "location": {
+                "name": "new dubai Attraction 2",
+                "address": "Sample Address 2, new dubai",
+                "coordinates": {
+                  "lat": 40.687815773948074,
+                  "lng": -74.02453992093744
+                }
+              },
+              "duration": 2,
+              "cost": 1010,
+              "priceStatus": "estimated",
+              "source": "fallback_sample",
+              "verified": false,
+              "costNote": "Placeholder estimate used because itinerary generation failed. It is not a live price.",
+              "description": "A sample nightlife suggestion in new dubai. Replace it with a verified place.",
+              "category": "attraction"
+            }
+          ],
+          "totalCost": 2020,
+          "weather": {
+            "condition": "sunny",
+            "temperature": 25,
+            "humidity": 60
+          },
+          "totalCostNote": "Day total includes only items with a numeric price. Unpriced items are omitted from this sum."
+        }
+      ],
+      "total_cost": 10100,
+      "created_at": "2026-12-26T08:35:38.080Z",
+      "updated_at": "2026-12-26T08:35:59.182Z"
+    }
+  ]
+}

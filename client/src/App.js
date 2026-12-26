@@ -12,37 +12,42 @@ import Dashboard from './pages/Dashboard';
 import TripPlanner from './pages/TripPlanner';
 import TripDetails from './pages/TripDetails';
 import Profile from './pages/Profile';
+import ExploreActivities from './pages/ExploreActivities';
 
 // Context
 import { AuthProvider } from './context/AuthContext';
 
-// Theme
+// Theme — airy bento palette inspired by modern travel dashboards
 const theme = {
   colors: {
-    primary: '#3B82F6',
-    primaryDark: '#2563EB',
+    primary: '#4361EE',
+    primaryDark: '#324EDB',
     secondary: '#10B981',
     accent: '#F59E0B',
-    background: '#F8FAFC',
+    background: '#EEF1F7',
     surface: '#FFFFFF',
-    text: '#1F2937',
+    text: '#111827',
     textLight: '#6B7280',
-    border: '#E5E7EB',
+    border: '#E6EAF2',
+    lavender: '#EEF2FF',
+    lavenderText: '#4338CA',
+    mint: '#DCFCE7',
+    mintText: '#15803D',
     error: '#EF4444',
     success: '#10B981',
     warning: '#F59E0B'
   },
   shadows: {
-    sm: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-    md: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-    lg: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
-    xl: '0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)'
+    sm: '0 2px 6px rgba(15, 23, 42, 0.04)',
+    md: '0 6px 20px rgba(15, 23, 42, 0.055)',
+    lg: '0 12px 32px rgba(15, 23, 42, 0.08)',
+    xl: '0 20px 44px rgba(15, 23, 42, 0.11)'
   },
   borderRadius: {
-    sm: '0.375rem',
-    md: '0.5rem',
-    lg: '0.75rem',
-    xl: '1rem'
+    sm: '0.5rem',
+    md: '0.75rem',
+    lg: '1.1rem',
+    xl: '1.4rem'
   },
   spacing: {
     xs: '0.25rem',
@@ -218,7 +223,7 @@ const AppContainer = styled.div`
 
 const MainContent = styled.main`
   flex: 1;
-  padding-top: 80px; /* Account for fixed navbar */
+  padding-top: 72px; /* Account for fixed navbar */
 `;
 
 function App() {
@@ -235,8 +240,10 @@ function App() {
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/explore" element={<ExploreActivities />} />
                 <Route path="/plan-trip" element={<TripPlanner />} />
                 <Route path="/trip/:id" element={<TripDetails />} />
+                <Route path="/trip/:id/edit" element={<TripDetails />} />
                 <Route path="/profile" element={<Profile />} />
               </Routes>
             </MainContent>

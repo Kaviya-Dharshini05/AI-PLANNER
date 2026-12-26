@@ -2,6 +2,7 @@ const express = require('express');
 const axios = require('axios');
 const tripService = require('../services/tripService');
 const geminiService = require('../services/geminiService');
+const { calculateBudget } = require('../services/travel/budgetCalculator');
 const auth = require('../middleware/auth');
 
 const router = express.Router();
@@ -18,13 +19,28 @@ router.post('/generate', auth, async (req, res) => {
       endDate,
       budget,
       preferences,
-      travelers
+      travelers,
+      origin,
+      travelClass,
+      tripType
     } = req.body;
 
     // Calculate duration
     const start = new Date(startDate);
     const end = new Date(endDate);
-    const duration = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+    const duration = Math.max(Math.ceil((end - start) / (1000 * 60 * 60 * 24)) || 0, 1);
+
+    const initialTravelCriteria = origin || travelClass || tripType ? {
+      origin: origin?.airportCode || '',
+      originCity: origin?.city || '',
+      destinationCity: destination?.city || '',
+      departureDate: startDate,
+      returnDate: tripType === 'one_way' ? null : endDate,
+      adults: travelers || preferences?.travelers || 1,
+      travelClass: travelClass || 'ECONOMY',
+      tripType: tripType || 'round_trip',
+      currency: budget?.currency || 'USD'
+    } : null;
 
     // Create trip record
     const tripData = {
@@ -38,7 +54,12 @@ router.post('/generate', auth, async (req, res) => {
         per_day: Math.floor(budget.total / duration),
         currency: budget.currency || 'USD'
       },
-      preferences,
+      preferences: {
+        ...(preferences || {}),
+        travelers: travelers || preferences?.travelers || 1,
+        foodInterests: Array.isArray(preferences?.foodInterests) ? preferences.foodInterests : [],
+        ...(initialTravelCriteria ? { travel: { criteria: initialTravelCriteria } } : {})
+      },
       status: 'planning'
     };
 
@@ -47,11 +68,26 @@ router.post('/generate', auth, async (req, res) => {
       destination,
       duration,
       budget: tripData.budget,
-      preferences,
-      travelers
+      preferences: tripData.preferences,
+      travelers,
+      startDate
     });
 
     tripData.itinerary = itinerary;
+    try {
+      const summary = calculateBudget({
+        budgetTotal: tripData.budget.total,
+        currency: tripData.budget.currency,
+        travelers: tripData.preferences.travelers,
+        durationDays: duration,
+        flights: [],
+        itinerary
+      });
+      tripData.budget.summary = summary;
+      tripData.total_cost = summary.totals.plannedTotal;
+    } catch (budgetErr) {
+      console.warn('Initial budget calculation skipped:', budgetErr.message);
+    }
     const trip = await tripService.createTrip(tripData);
 
     res.json({

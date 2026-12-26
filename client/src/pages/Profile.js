@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import { motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import toast from 'react-hot-toast';
+import { FOOD_INTERESTS } from '../constants/travelOptions';
 import { 
   User, 
   Mail, 
@@ -231,6 +232,7 @@ const Profile = () => {
     travelType: user?.preferences?.travelType || 'solo',
     activities: user?.preferences?.activities || [],
     foodPreferences: user?.preferences?.foodPreferences || 'non-vegetarian',
+    foodInterests: user?.preferences?.foodInterests || [],
     language: user?.preferences?.language || 'en'
   });
 
@@ -281,6 +283,15 @@ const Profile = () => {
       activities: prev.activities.includes(activity)
         ? prev.activities.filter(a => a !== activity)
         : [...prev.activities, activity]
+    }));
+  };
+
+  const handleFoodInterestToggle = (interestId) => {
+    setPreferences(prev => ({
+      ...prev,
+      foodInterests: prev.foodInterests.includes(interestId)
+        ? prev.foodInterests.filter(id => id !== interestId)
+        : [...prev.foodInterests, interestId]
     }));
   };
 
@@ -420,6 +431,7 @@ const Profile = () => {
                   Food Preferences
                 </SectionTitle>
                 <FormGroup>
+                  <Label>Dietary Preference</Label>
                   <Select
                     value={preferences.foodPreferences}
                     onChange={(e) => handlePreferenceChange('foodPreferences', e.target.value)}
@@ -430,6 +442,21 @@ const Profile = () => {
                       </option>
                     ))}
                   </Select>
+                </FormGroup>
+                <FormGroup>
+                  <Label>Food & Meal Interests</Label>
+                  <CheckboxGroup>
+                    {FOOD_INTERESTS.map(item => (
+                      <CheckboxItem key={item.id}>
+                        <input
+                          type="checkbox"
+                          checked={preferences.foodInterests.includes(item.id)}
+                          onChange={() => handleFoodInterestToggle(item.id)}
+                        />
+                        <span>{item.label}</span>
+                      </CheckboxItem>
+                    ))}
+                  </CheckboxGroup>
                 </FormGroup>
               </Section>
 

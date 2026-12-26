@@ -1,27 +1,33 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import { motion } from 'framer-motion';
 import axios from 'axios';
 import toast from 'react-hot-toast';
-import { 
-  MapPin, 
-  Calendar, 
-  DollarSign, 
-  Users, 
+import {
+  DollarSign,
+  Users,
   Clock,
   ArrowLeft,
-  Edit,
   Share2,
-  Download,
   Sun,
   Cloud,
   CloudRain,
-  Wind,
-  Eye,
   Star,
-  Navigation
+  Plane,
+  Train,
+  Utensils,
+  Wallet,
+  Server,
+  ListChecks
 } from 'lucide-react';
+import ItineraryPanel from '../components/travel/ItineraryPanel';
+import FlightPanel from '../components/travel/FlightPanel';
+import TransportPanel from '../components/travel/TransportPanel';
+import FoodPanel from '../components/travel/FoodPanel';
+import BudgetPanel from '../components/travel/BudgetPanel';
+import CapabilitiesPanel from '../components/travel/CapabilitiesPanel';
+import { formatMoney } from '../components/travel/travelStyles';
 
 const TripDetailsContainer = styled.div`
   min-height: 100vh;
@@ -30,21 +36,17 @@ const TripDetailsContainer = styled.div`
 `;
 
 const Container = styled.div`
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
   padding: 0 ${props => props.theme.spacing.md};
 `;
 
 const Header = styled(motion.div)`
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: ${props => props.theme.spacing.lg};
-  margin-bottom: ${props => props.theme.spacing.xxl};
-
-  @media (max-width: 768px) {
-    flex-direction: column;
-    text-align: center;
-  }
+  margin-bottom: ${props => props.theme.spacing.xl};
 `;
 
 const BackButton = styled.button`
@@ -57,7 +59,6 @@ const BackButton = styled.button`
   border-radius: ${props => props.theme.borderRadius.md};
   color: ${props => props.theme.colors.text};
   cursor: pointer;
-  transition: all 0.2s ease;
 
   &:hover {
     background-color: ${props => props.theme.colors.background};
@@ -66,76 +67,50 @@ const BackButton = styled.button`
 
 const HeaderContent = styled.div`
   flex: 1;
+  min-width: 240px;
 `;
 
 const Title = styled.h1`
-  font-size: 2.5rem;
+  font-size: 2.15rem;
   font-weight: 700;
   color: ${props => props.theme.colors.text};
-  margin-bottom: ${props => props.theme.spacing.sm};
-
-  @media (max-width: 768px) {
-    font-size: 2rem;
-  }
+  margin-bottom: 0.2rem;
 `;
 
 const Subtitle = styled.p`
   color: ${props => props.theme.colors.textLight};
-  font-size: 1.1rem;
-`;
-
-const ActionButtons = styled.div`
-  display: flex;
-  gap: ${props => props.theme.spacing.sm};
-
-  @media (max-width: 768px) {
-    justify-content: center;
-  }
+  font-size: 1rem;
 `;
 
 const ActionButton = styled.button`
   display: flex;
   align-items: center;
-  gap: ${props => props.theme.spacing.sm};
-  padding: ${props => props.theme.spacing.sm} ${props => props.theme.spacing.md};
+  gap: 0.45rem;
+  padding: 0.6rem 1rem;
   border-radius: ${props => props.theme.borderRadius.md};
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
-  border: none;
+  background-color: ${props => props.theme.colors.surface};
+  color: ${props => props.theme.colors.text};
+  border: 1px solid ${props => props.theme.colors.border};
 
-  &.primary {
-    background-color: ${props => props.theme.colors.primary};
-    color: white;
-
-    &:hover {
-      background-color: ${props => props.theme.colors.primaryDark};
-    }
-  }
-
-  &.secondary {
-    background-color: ${props => props.theme.colors.surface};
-    color: ${props => props.theme.colors.text};
-    border: 1px solid ${props => props.theme.colors.border};
-
-    &:hover {
-      background-color: ${props => props.theme.colors.background};
-    }
+  &:hover {
+    background-color: ${props => props.theme.colors.background};
   }
 `;
 
-const TripInfo = styled(motion.div)`
+const TripInfo = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: ${props => props.theme.spacing.lg};
-  margin-bottom: ${props => props.theme.spacing.xxl};
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: ${props => props.theme.spacing.md};
+  margin-bottom: ${props => props.theme.spacing.lg};
 `;
 
 const InfoCard = styled.div`
   background-color: ${props => props.theme.colors.surface};
-  padding: ${props => props.theme.spacing.lg};
+  padding: ${props => props.theme.spacing.md} ${props => props.theme.spacing.lg};
   border-radius: ${props => props.theme.borderRadius.lg};
-  box-shadow: ${props => props.theme.shadows.md};
+  box-shadow: ${props => props.theme.shadows.sm};
   border: 1px solid ${props => props.theme.colors.border};
   display: flex;
   align-items: center;
@@ -143,204 +118,151 @@ const InfoCard = styled.div`
 `;
 
 const InfoIcon = styled.div`
-  width: 50px;
-  height: 50px;
+  width: 44px;
+  height: 44px;
   background: linear-gradient(135deg, ${props => props.theme.colors.primary}, ${props => props.theme.colors.secondary});
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
-`;
-
-const InfoContent = styled.div`
-  flex: 1;
+  flex-shrink: 0;
 `;
 
 const InfoLabel = styled.div`
   color: ${props => props.theme.colors.textLight};
-  font-size: 0.875rem;
-  margin-bottom: ${props => props.theme.spacing.xs};
+  font-size: 0.78rem;
 `;
 
 const InfoValue = styled.div`
-  font-weight: 600;
+  font-weight: 700;
   color: ${props => props.theme.colors.text};
-  font-size: 1.1rem;
-`;
-
-const ItinerarySection = styled.section`
-  margin-bottom: ${props => props.theme.spacing.xxl};
-`;
-
-const SectionTitle = styled.h2`
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: ${props => props.theme.colors.text};
-  margin-bottom: ${props => props.theme.spacing.lg};
-`;
-
-const DayCard = styled(motion.div)`
-  background-color: ${props => props.theme.colors.surface};
-  border-radius: ${props => props.theme.borderRadius.lg};
-  box-shadow: ${props => props.theme.shadows.md};
-  border: 1px solid ${props => props.theme.colors.border};
-  margin-bottom: ${props => props.theme.spacing.lg};
-  overflow: hidden;
-`;
-
-const DayHeader = styled.div`
-  background: linear-gradient(135deg, ${props => props.theme.colors.primary}, ${props => props.theme.colors.secondary});
-  color: white;
-  padding: ${props => props.theme.spacing.lg};
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-`;
-
-const DayTitle = styled.h3`
-  font-size: 1.25rem;
-  font-weight: 600;
-`;
-
-const DayDate = styled.div`
-  font-size: 0.875rem;
-  opacity: 0.9;
-`;
-
-const DayContent = styled.div`
-  padding: ${props => props.theme.spacing.lg};
-`;
-
-const ActivityList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${props => props.theme.spacing.md};
-`;
-
-const ActivityItem = styled.div`
-  display: flex;
-  gap: ${props => props.theme.spacing.md};
-  padding: ${props => props.theme.spacing.md};
-  background-color: ${props => props.theme.colors.background};
-  border-radius: ${props => props.theme.borderRadius.md};
-  border: 1px solid ${props => props.theme.colors.border};
-`;
-
-const ActivityTime = styled.div`
-  font-weight: 600;
-  color: ${props => props.theme.colors.primary};
-  min-width: 80px;
-  font-size: 0.875rem;
-`;
-
-const ActivityContent = styled.div`
-  flex: 1;
-`;
-
-const ActivityTitle = styled.div`
-  font-weight: 600;
-  color: ${props => props.theme.colors.text};
-  margin-bottom: ${props => props.theme.spacing.xs};
-`;
-
-const ActivityDescription = styled.div`
-  color: ${props => props.theme.colors.textLight};
-  font-size: 0.875rem;
-  margin-bottom: ${props => props.theme.spacing.xs};
-`;
-
-const ActivityLocation = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${props => props.theme.spacing.xs};
-  color: ${props => props.theme.colors.textLight};
-  font-size: 0.875rem;
-`;
-
-const ActivityCost = styled.div`
-  font-weight: 600;
-  color: ${props => props.theme.colors.success};
-  font-size: 0.875rem;
+  font-size: 1.05rem;
 `;
 
 const WeatherCard = styled.div`
   background-color: ${props => props.theme.colors.surface};
-  padding: ${props => props.theme.spacing.lg};
+  padding: 0.9rem 1.2rem;
   border-radius: ${props => props.theme.borderRadius.lg};
-  box-shadow: ${props => props.theme.shadows.md};
   border: 1px solid ${props => props.theme.colors.border};
   margin-bottom: ${props => props.theme.spacing.lg};
-`;
-
-const WeatherHeader = styled.div`
   display: flex;
   align-items: center;
-  gap: ${props => props.theme.spacing.sm};
-  margin-bottom: ${props => props.theme.spacing.md};
+  gap: 0.75rem;
 `;
 
-const WeatherIcon = styled.div`
-  width: 40px;
-  height: 40px;
+const TabsBar = styled.div`
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: ${props => props.theme.spacing.lg};
+  padding: 0.4rem;
+  background-color: ${props => props.theme.colors.surface};
+  border: 1px solid ${props => props.theme.colors.border};
+  border-radius: ${props => props.theme.borderRadius.lg};
+`;
+
+const TabButton = styled.button`
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  color: ${props => props.theme.colors.primary};
-`;
-
-const WeatherInfo = styled.div`
-  flex: 1;
-`;
-
-const WeatherCondition = styled.div`
+  gap: 0.45rem;
+  padding: 0.65rem 1rem;
+  border-radius: ${props => props.theme.borderRadius.md};
+  font-size: 0.88rem;
   font-weight: 600;
-  color: ${props => props.theme.colors.text};
+  cursor: pointer;
+  border: none;
+  background-color: ${props => (props.$active ? props.theme.colors.primary : 'transparent')};
+  color: ${props => (props.$active ? '#FFFFFF' : props.theme.colors.textLight)};
+
+  &:hover {
+    background-color: ${props => (props.$active ? props.theme.colors.primaryDark : props.theme.colors.background)};
+    color: ${props => (props.$active ? '#FFFFFF' : props.theme.colors.text)};
+  }
 `;
 
-const WeatherTemp = styled.div`
-  color: ${props => props.theme.colors.textLight};
-  font-size: 0.875rem;
-`;
+const TABS = [
+  { id: 'itinerary', label: 'Complete Itinerary', icon: ListChecks },
+  { id: 'flights', label: 'Flights', icon: Plane },
+  { id: 'transport', label: 'Transportation', icon: Train },
+  { id: 'food', label: 'Food & Restaurants', icon: Utensils },
+  { id: 'budget', label: 'Budget & Expenses', icon: Wallet },
+  { id: 'services', label: 'Services & API Status', icon: Server }
+];
 
 const TripDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const [trip, setTrip] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [budget, setBudget] = useState(null);
+  const [travel, setTravel] = useState(null);
+  const [capabilities, setCapabilities] = useState(null);
   const [weather, setWeather] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('itinerary');
+  const [routeOriginPrefill, setRouteOriginPrefill] = useState('');
 
-  useEffect(() => {
-    fetchTripDetails();
+  const loadDashboard = useCallback(async () => {
+    const response = await axios.get(`/api/travel/dashboard/${id}`);
+    setTrip(response.data.trip);
+    setBudget(response.data.budget);
+    setTravel(response.data.travel);
+    setCapabilities(response.data.capabilities);
+    return response.data.trip;
   }, [id]);
 
-  const fetchTripDetails = async () => {
-    try {
-      const response = await axios.get(`/api/trips/${id}`);
-      setTrip(response.data.trip);
-      
-      // Fetch weather data
-      if (response.data.trip.destination) {
-        const weatherResponse = await axios.get(
-          `/api/weather/${response.data.trip.destination.city}/${response.data.trip.destination.country}`
-        );
-        setWeather(weatherResponse.data);
+  useEffect(() => {
+    let active = true;
+    const init = async () => {
+      try {
+        const loadedTrip = await loadDashboard();
+        if (active && loadedTrip?.destination?.city) {
+          axios
+            .get(`/api/weather/${encodeURIComponent(loadedTrip.destination.city)}/${encodeURIComponent(loadedTrip.destination.country || '')}`)
+            .then((res) => {
+              if (active) setWeather(res.data);
+            })
+            .catch(() => {});
+        }
+      } catch (error) {
+        console.error('Error loading travel dashboard:', error);
+        toast.error(error.response?.data?.message || 'Failed to load trip details');
+        if (active) navigate('/dashboard');
+      } finally {
+        if (active) setLoading(false);
       }
-    } catch (error) {
-      console.error('Error fetching trip details:', error);
-      toast.error('Failed to load trip details');
-      navigate('/dashboard');
-    } finally {
-      setLoading(false);
+    };
+    init();
+    return () => {
+      active = false;
+    };
+  }, [id, loadDashboard, navigate]);
+
+  const handleUpdated = async (payload) => {
+    if (payload?.trip) {
+      setTrip(payload.trip);
+      if (payload.budget) setBudget(payload.budget);
+    }
+    try {
+      await loadDashboard();
+    } catch {
+      // Keep local update if refresh briefly fails
     }
   };
 
+  const handlePlanRouteFrom = (origin) => {
+    setRouteOriginPrefill(origin);
+    setActiveTab('transport');
+  };
+
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      weekday: 'long',
+    if (!dateString) return '';
+    return new Date(`${String(dateString).slice(0, 10)}T00:00:00Z`).toLocaleDateString('en-US', {
+      weekday: 'short',
       year: 'numeric',
-      month: 'long',
-      day: 'numeric'
+      month: 'short',
+      day: 'numeric',
+      timeZone: 'UTC'
     });
   };
 
@@ -348,21 +270,14 @@ const TripDetails = () => {
     const start = new Date(startDate);
     const end = new Date(endDate);
     const diffTime = Math.abs(end - start);
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return diffDays;
+    return Math.max(Math.ceil(diffTime / (1000 * 60 * 60 * 24)), 1);
   };
 
   const getWeatherIcon = (condition) => {
-    switch (condition?.toLowerCase()) {
-      case 'sunny':
-        return <Sun size={24} />;
-      case 'cloudy':
-        return <Cloud size={24} />;
-      case 'rainy':
-        return <CloudRain size={24} />;
-      default:
-        return <Sun size={24} />;
-    }
+    const c = condition?.toLowerCase() || '';
+    if (c.includes('rain')) return <CloudRain size={22} color="#3B82F6" />;
+    if (c.includes('cloud')) return <Cloud size={22} color="#6B7280" />;
+    return <Sun size={22} color="#F59E0B" />;
   };
 
   const handleShare = async () => {
@@ -373,11 +288,10 @@ const TripDetails = () => {
           text: `Check out my trip itinerary to ${trip.destination.city}!`,
           url: window.location.href
         });
-      } catch (error) {
-        console.log('Error sharing:', error);
+      } catch {
+        // User cancelled share
       }
     } else {
-      // Fallback: copy to clipboard
       navigator.clipboard.writeText(window.location.href);
       toast.success('Trip link copied to clipboard!');
     }
@@ -387,8 +301,8 @@ const TripDetails = () => {
     return (
       <TripDetailsContainer>
         <Container>
-          <div style={{ textAlign: 'center', padding: '4rem 0' }}>
-            <div>Loading trip details...</div>
+          <div style={{ textAlign: 'center', padding: '4rem 0', color: '#6B7280' }}>
+            Loading unified travel dashboard...
           </div>
         </Container>
       </TripDetailsContainer>
@@ -399,153 +313,156 @@ const TripDetails = () => {
     return (
       <TripDetailsContainer>
         <Container>
-          <div style={{ textAlign: 'center', padding: '4rem 0' }}>
-            <div>Trip not found</div>
-          </div>
+          <div style={{ textAlign: 'center', padding: '4rem 0' }}>Trip not found</div>
         </Container>
       </TripDetailsContainer>
     );
   }
 
+  const currency = budget?.currency || trip.budget?.currency || 'USD';
+  const plannedTotal = budget?.totals?.plannedTotal ?? trip.totalCost ?? 0;
+
   return (
     <TripDetailsContainer>
       <Container>
-        <Header
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-        >
+        <Header initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
           <BackButton onClick={() => navigate('/dashboard')}>
-            <ArrowLeft size={20} />
-            Back to Dashboard
+            <ArrowLeft size={18} />
+            Back
           </BackButton>
-          
+
           <HeaderContent>
             <Title>{trip.destination.city}, {trip.destination.country}</Title>
             <Subtitle>
-              {formatDate(trip.startDate)} - {formatDate(trip.endDate)} • {getDuration(trip.startDate, trip.endDate)} days
+              {formatDate(trip.startDate)} – {formatDate(trip.endDate)} • {getDuration(trip.startDate, trip.endDate)} day(s)
             </Subtitle>
           </HeaderContent>
 
-          <ActionButtons>
-            <ActionButton className="secondary" onClick={handleShare}>
-              <Share2 size={16} />
-              Share
-            </ActionButton>
-            <ActionButton className="primary">
-              <Edit size={16} />
-              Edit Trip
-            </ActionButton>
-          </ActionButtons>
+          <ActionButton onClick={handleShare}>
+            <Share2 size={16} />
+            Share
+          </ActionButton>
         </Header>
 
-        <TripInfo
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-        >
+        <TripInfo>
           <InfoCard>
-            <InfoIcon>
-              <DollarSign size={24} />
-            </InfoIcon>
-            <InfoContent>
-              <InfoLabel>Total Budget</InfoLabel>
-              <InfoValue>${trip.budget.total.toLocaleString()}</InfoValue>
-            </InfoContent>
+            <InfoIcon><DollarSign size={20} /></InfoIcon>
+            <div>
+              <InfoLabel>Trip Budget</InfoLabel>
+              <InfoValue>{formatMoney(trip.budget?.total || 0, currency)}</InfoValue>
+            </div>
           </InfoCard>
 
           <InfoCard>
-            <InfoIcon>
-              <Users size={24} />
-            </InfoIcon>
-            <InfoContent>
-              <InfoLabel>Travel Type</InfoLabel>
-              <InfoValue>{trip.preferences.travelType}</InfoValue>
-            </InfoContent>
+            <InfoIcon><Wallet size={20} /></InfoIcon>
+            <div>
+              <InfoLabel>Planned Total (Mixed)</InfoLabel>
+              <InfoValue>{formatMoney(plannedTotal, currency)}</InfoValue>
+            </div>
           </InfoCard>
 
           <InfoCard>
-            <InfoIcon>
-              <Clock size={24} />
-            </InfoIcon>
-            <InfoContent>
+            <InfoIcon><Users size={20} /></InfoIcon>
+            <div>
+              <InfoLabel>Travelers / Type</InfoLabel>
+              <InfoValue style={{ textTransform: 'capitalize' }}>
+                {trip.preferences?.travelers || 1} • {trip.preferences?.travelType || 'solo'}
+              </InfoValue>
+            </div>
+          </InfoCard>
+
+          <InfoCard>
+            <InfoIcon><Clock size={20} /></InfoIcon>
+            <div>
               <InfoLabel>Duration</InfoLabel>
-              <InfoValue>{getDuration(trip.startDate, trip.endDate)} days</InfoValue>
-            </InfoContent>
+              <InfoValue>{getDuration(trip.startDate, trip.endDate)} day(s)</InfoValue>
+            </div>
           </InfoCard>
 
           <InfoCard>
-            <InfoIcon>
-              <Star size={24} />
-            </InfoIcon>
-            <InfoContent>
-              <InfoLabel>Status</InfoLabel>
-              <InfoValue style={{ textTransform: 'capitalize' }}>{trip.status}</InfoValue>
-            </InfoContent>
+            <InfoIcon><Star size={20} /></InfoIcon>
+            <div>
+              <InfoLabel>Flight Status</InfoLabel>
+              <InfoValue>{travel?.selectedFlightId ? 'Selected (Not booked)' : 'None selected'}</InfoValue>
+            </div>
           </InfoCard>
         </TripInfo>
 
-        {weather && (
-          <WeatherCard
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3 }}
-          >
-            <WeatherHeader>
-              <WeatherIcon>
-                {getWeatherIcon(weather.current.condition)}
-              </WeatherIcon>
-              <WeatherInfo>
-                <WeatherCondition>{weather.current.condition}</WeatherCondition>
-                <WeatherTemp>
-                  {weather.current.temperature}°C • {weather.current.humidity}% humidity
-                </WeatherTemp>
-              </WeatherInfo>
-            </WeatherHeader>
+        {weather?.current && (
+          <WeatherCard>
+            {getWeatherIcon(weather.current.condition)}
+            <div>
+              <strong style={{ marginRight: 8 }}>{weather.current.condition}</strong>
+              <span style={{ color: '#6B7280', fontSize: '0.9rem' }}>
+                {weather.current.temperature}°C • {weather.current.humidity}% humidity
+              </span>
+            </div>
           </WeatherCard>
         )}
 
-        <ItinerarySection>
-          <SectionTitle>Daily Itinerary</SectionTitle>
-          
-          {trip.itinerary && trip.itinerary.length > 0 ? (
-            trip.itinerary.map((day, index) => (
-              <DayCard
-                key={index}
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.4 + index * 0.1 }}
+        <TabsBar role="tablist" aria-label="Travel dashboard sections">
+          {TABS.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <TabButton
+                key={tab.id}
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                $active={activeTab === tab.id}
+                onClick={() => setActiveTab(tab.id)}
               >
-                <DayHeader>
-                  <DayTitle>Day {index + 1}</DayTitle>
-                  <DayDate>{formatDate(day.date)}</DayDate>
-                </DayHeader>
-                <DayContent>
-                  <ActivityList>
-                    {day.activities.map((activity, activityIndex) => (
-                      <ActivityItem key={activityIndex}>
-                        <ActivityTime>{activity.time}</ActivityTime>
-                        <ActivityContent>
-                          <ActivityTitle>{activity.activity}</ActivityTitle>
-                          <ActivityDescription>{activity.description}</ActivityDescription>
-                          <ActivityLocation>
-                            <MapPin size={14} />
-                            {activity.location.name}
-                          </ActivityLocation>
-                        </ActivityContent>
-                        <ActivityCost>${activity.cost}</ActivityCost>
-                      </ActivityItem>
-                    ))}
-                  </ActivityList>
-                </DayContent>
-              </DayCard>
-            ))
-          ) : (
-            <div style={{ textAlign: 'center', padding: '2rem', color: '#6B7280' }}>
-              No itinerary available yet. Please generate your itinerary.
-            </div>
-          )}
-        </ItinerarySection>
+                <Icon size={16} />
+                {tab.label}
+              </TabButton>
+            );
+          })}
+        </TabsBar>
+
+        {activeTab === 'itinerary' && (
+          <ItineraryPanel
+            trip={trip}
+            travel={travel}
+            onUpdated={handleUpdated}
+            onPlanRouteFrom={handlePlanRouteFrom}
+          />
+        )}
+
+        {activeTab === 'flights' && (
+          <FlightPanel
+            trip={trip}
+            travel={travel}
+            onUpdated={handleUpdated}
+          />
+        )}
+
+        {activeTab === 'transport' && (
+          <TransportPanel
+            trip={trip}
+            travel={travel}
+            onUpdated={handleUpdated}
+            prefillOrigin={routeOriginPrefill}
+          />
+        )}
+
+        {activeTab === 'food' && (
+          <FoodPanel
+            trip={trip}
+            travel={travel}
+            onUpdated={handleUpdated}
+          />
+        )}
+
+        {activeTab === 'budget' && (
+          <BudgetPanel
+            trip={trip}
+            budget={budget}
+            onUpdated={handleUpdated}
+          />
+        )}
+
+        {activeTab === 'services' && (
+          <CapabilitiesPanel capabilities={capabilities} />
+        )}
       </Container>
     </TripDetailsContainer>
   );

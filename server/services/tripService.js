@@ -1,9 +1,35 @@
 const supabase = require('../config/supabase');
+const localStore = require('./localStore');
+
+function normalizeTrip(trip) {
+  if (!trip) return trip;
+  const startDate = trip.startDate || trip.start_date;
+  const endDate = trip.endDate || trip.end_date;
+  const totalCost = trip.totalCost ?? trip.total_cost ?? 0;
+  return {
+    ...trip,
+    _id: trip._id || trip.id,
+    id: trip.id || trip._id,
+    startDate,
+    endDate,
+    start_date: trip.start_date || startDate,
+    end_date: trip.end_date || endDate,
+    totalCost,
+    total_cost: trip.total_cost ?? totalCost,
+    preferences: trip.preferences || {},
+    budget: trip.budget || { total: 0, currency: 'USD' },
+    itinerary: Array.isArray(trip.itinerary) ? trip.itinerary : [],
+    destination: trip.destination || { city: '', country: '' }
+  };
+}
 
 class TripService {
   // Create a new trip
   async createTrip(tripData) {
     try {
+      if (localStore.isLocalMode()) {
+        return normalizeTrip(localStore.createTrip(tripData));
+      }
       const { data, error } = await supabase
         .from('trips')
         .insert([
@@ -17,7 +43,7 @@ class TripService {
         .single();
 
       if (error) throw error;
-      return data;
+      return normalizeTrip(data);
     } catch (error) {
       throw error;
     }
@@ -27,6 +53,11 @@ class TripService {
   async getTripsByUserId(userId, options = {}) {
     try {
       const { status, limit = 10, page = 1 } = options;
+
+      if (localStore.isLocalMode()) {
+        const result = localStore.getTripsByUserId(userId, { status, limit, page });
+        return { ...result, trips: result.trips.map(normalizeTrip) };
+      }
       
       let query = supabase
         .from('trips')
@@ -63,7 +94,7 @@ class TripService {
       if (countError) throw countError;
 
       return {
-        trips: data || [],
+        trips: (data || []).map(normalizeTrip),
         total: count || 0,
         totalPages: Math.ceil((count || 0) / limit),
         currentPage: page
@@ -76,6 +107,9 @@ class TripService {
   // Get trip by ID
   async getTripById(tripId, userId = null) {
     try {
+      if (localStore.isLocalMode()) {
+        return normalizeTrip(localStore.getTripById(tripId, userId));
+      }
       let query = supabase
         .from('trips')
         .select(`
@@ -95,7 +129,7 @@ class TripService {
       const { data, error } = await query.single();
 
       if (error && error.code !== 'PGRST116') throw error;
-      return data;
+      return normalizeTrip(data);
     } catch (error) {
       throw error;
     }
@@ -104,19 +138,33 @@ class TripService {
   // Update trip
   async updateTrip(tripId, userId, updateData) {
     try {
+      const {
+        _id,
+        id,
+        startDate,
+        endDate,
+        totalCost,
+        users,
+        created_at,
+        ...columns
+      } = updateData || {};
+      const payload = { ...columns, updated_at: new Date().toISOString() };
+      if (startDate && !payload.start_date) payload.start_date = startDate;
+      if (endDate && !payload.end_date) payload.end_date = endDate;
+      if (totalCost != null && payload.total_cost == null) payload.total_cost = totalCost;
+      if (localStore.isLocalMode()) {
+        return normalizeTrip(localStore.updateTrip(tripId, userId, payload));
+      }
       const { data, error } = await supabase
         .from('trips')
-        .update({
-          ...updateData,
-          updated_at: new Date().toISOString()
-        })
+        .update(payload)
         .eq('id', tripId)
         .eq('user_id', userId)
         .select()
         .single();
 
       if (error) throw error;
-      return data;
+      return normalizeTrip(data);
     } catch (error) {
       throw error;
     }
@@ -125,6 +173,9 @@ class TripService {
   // Delete trip
   async deleteTrip(tripId, userId) {
     try {
+      if (localStore.isLocalMode()) {
+        return localStore.deleteTrip(tripId, userId);
+      }
       const { error } = await supabase
         .from('trips')
         .delete()
@@ -141,6 +192,12 @@ class TripService {
   // Add note to trip
   async addNote(tripId, userId, note) {
     try {
+      if (localStore.isLocalMode()) {
+        const trip = localStore.getTripById(tripId, userId);
+        if (!trip) return null;
+        const notes = [...(trip.notes || []), note];
+        return normalizeTrip(localStore.updateTrip(tripId, userId, { notes }));
+      }
       // First get the current trip to append the note
       const { data: trip, error: fetchError } = await supabase
         .from('trips')
@@ -166,7 +223,7 @@ class TripService {
         .single();
 
       if (error) throw error;
-      return data;
+      return normalizeTrip(data);
     } catch (error) {
       throw error;
     }
@@ -175,6 +232,19 @@ class TripService {
   // Get trip statistics
   async getTripStats(tripId, userId) {
     try {
+      if (localStore.isLocalMode()) {
+        const data = localStore.getTripById(tripId, userId);
+        if (!data) return null;
+        return {
+          totalDays: data.duration,
+          totalBudget: data.budget?.total || 0,
+          spentAmount: data.total_cost || 0,
+          remainingBudget: (data.budget?.total || 0) - (data.total_cost || 0),
+          activitiesCount: data.itinerary ? data.itinerary.reduce((total, day) => total + (day.activities?.length || 0), 0) : 0,
+          averageDailyCost: data.duration > 0 ? (data.total_cost || 0) / data.duration : 0,
+          status: data.status
+        };
+      }
       const { data, error } = await supabase
         .from('trips')
         .select('*')
@@ -236,7 +306,7 @@ class TripService {
         .single();
 
       if (updateError) throw updateError;
-      return updatedTrip;
+      return normalizeTrip(updatedTrip);
     } catch (error) {
       throw error;
     }

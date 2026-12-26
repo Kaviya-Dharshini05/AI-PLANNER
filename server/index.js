@@ -7,6 +7,9 @@ console.log('SUPABASE_URL:', process.env.SUPABASE_URL ? '✅ Set' : '❌ Missing
 console.log('SUPABASE_ANON_KEY:', process.env.SUPABASE_ANON_KEY ? '✅ Set' : '❌ Missing');
 console.log('GEMINI_API_KEY:', process.env.GEMINI_API_KEY ? '✅ Set' : '❌ Missing');
 console.log('SERPAPI_API_KEY:', process.env.SERPAPI_API_KEY ? '✅ Set' : '❌ Missing');
+console.log('AMADEUS_CLIENT_ID:', process.env.AMADEUS_CLIENT_ID ? '✅ Set' : '❌ Missing');
+console.log('DUFFEL_API_TOKEN:', process.env.DUFFEL_API_TOKEN ? '✅ Set' : '❌ Missing');
+console.log('GOOGLE_MAPS_API_KEY:', process.env.GOOGLE_MAPS_API_KEY ? '✅ Set' : '❌ Missing');
 
 const express = require('express');
 const cors = require('cors');
@@ -45,10 +48,16 @@ app.use('/api/itinerary', require('./routes/itinerary'));
 app.use('/api/weather', require('./routes/weather'));
 app.use('/api/places', require('./routes/places'));
 app.use('/api/images', require('./routes/images'));
+app.use('/api/travel', require('./routes/travel'));
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-  res.json({ status: 'OK', message: 'AI Travel Planner API is running' });
+  const localStore = require('./services/localStore');
+  res.json({
+    status: 'OK',
+    message: 'AI Travel Planner API is running',
+    storage: localStore.getMode()
+  });
 });
 
 // Error handling middleware
